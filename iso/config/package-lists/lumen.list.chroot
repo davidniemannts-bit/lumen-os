@@ -1,0 +1,30 @@
+# Desktop and settings
+ubuntu-desktop-minimal
+gnome-control-center
+gnome-tweaks
+gnome-shell-extension-manager
+
+# Network: real Wi-Fi/Ethernet via NetworkManager
+network-manager
+network-manager-gnome
+wpasupplicant
+wireless-regdb
+rfkill
+linux-firmware
+
+# Bluetooth
+bluez
+blueman
+
+# Audio and removable storage
+pipewire
+pipewire-pulse
+wireplumber
+udisks2
+gvfs-backends
+
+# Browser and utilities
+firefox
+curl
+wget
+ca-certificates
