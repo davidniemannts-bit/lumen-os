@@ -1,0 +1,33 @@
+name: Build Lumen OS ISO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Ubuntu 26.04 (Resolute) is the target; use the current Ubuntu runner
+    # to install live-build, then resolve the target suite from Ubuntu mirrors.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install ISO build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
+
+      - name: Build live ISO
+        run: sudo bash iso/build.sh
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumen-os-ubuntu-iso
+          path: iso/output/lumen-os-ubuntu.iso
+          if-no-files-found: error
+          retention-days: 7
