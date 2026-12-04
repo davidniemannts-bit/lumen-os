@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Lumen OS
 Comment=Lumen-Weboberfläche starten
-Exec=/usr/local/bin/lumen-launch
+Exec=/bin/sh /usr/local/bin/lumen-launch
 Icon=computer
 Terminal=false
 Type=Application
