@@ -14,7 +14,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install ISO build tools
         run: |
@@ -25,7 +25,7 @@ jobs:
         run: sudo bash iso/build.sh
 
       - name: Upload ISO artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lumen-os-ubuntu-iso
           path: iso/output/lumen-os-ubuntu.iso
