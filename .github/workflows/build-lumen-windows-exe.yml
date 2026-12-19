@@ -1,0 +1,39 @@
+name: Build Lumen-OS Windows Simulator
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "windows-simulator/**"
+      - ".github/workflows/build-lumen-windows-exe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: windows-simulator
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: windows-simulator/package.json
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer
+        run: npm run dist:win
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lumen-OS-Windows-Simulator-EXE
+          path: windows-simulator/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
