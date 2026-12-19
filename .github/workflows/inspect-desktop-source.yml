@@ -1,0 +1,52 @@
+name: Inspect Lumen-OS desktop source
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "6ab661a3df53817268ed28ad.zip"
+      - ".github/workflows/inspect-desktop-source.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Exportstruktur prüfen
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import zipfile
+          from pathlib import Path
+
+          archive = Path("6ab661a3df53817268ed28ad.zip")
+          with zipfile.ZipFile(archive) as z:
+              names = z.namelist()
+              print("=== DATEISTRUKTUR (erste 100 Einträge) ===")
+              for name in names[:100]:
+                  print(name)
+              print("\\n=== PROJEKT-METADATEN ===")
+              for name in names:
+                  if name.endswith(("package.json", "vite.config.js", "vite.config.ts", "vite.config.mjs")):
+                      print(f"\\n--- {name} ---")
+                      data = z.read(name)
+                      if name.endswith("package.json"):
+                          try:
+                              obj = json.loads(data)
+                              print(json.dumps({
+                                  "name": obj.get("name"),
+                                  "scripts": obj.get("scripts", {}),
+                                  "dependencies": obj.get("dependencies", {}),
+                                  "devDependencies": obj.get("devDependencies", {})
+                              }, indent=2))
+                          except Exception:
+                              print(data[:12000].decode("utf-8", "replace"))
+                      else:
+                          print(data[:8000].decode("utf-8", "replace"))
+          PY
