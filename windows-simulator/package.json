@@ -1,0 +1,32 @@
+{
+  "name": "lumen-os-windows-simulator",
+  "version": "1.0.0",
+  "description": "Lumen-OS Windows simulator",
+  "main": "main.js",
+  "author": "Lumen-OS",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "34.3.3",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "de.lumenos.windows.simulator",
+    "productName": "Lumen-OS Windows Simulator",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "offline.html", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "Lumen-OS-Windows-Simulator-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
