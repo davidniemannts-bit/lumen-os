@@ -20,6 +20,44 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Prepare 256x256 Windows icon
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $icon = [System.Drawing.Icon]::new((Resolve-Path "icon.ico"), 256, 256)
+          $source = $icon.ToBitmap()
+          $bitmap = [System.Drawing.Bitmap]::new(256, 256)
+          $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+          $graphics.Clear([System.Drawing.Color]::Transparent)
+          $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+          $graphics.DrawImage($source, 0, 0, 256, 256)
+          $pngStream = [System.IO.MemoryStream]::new()
+          $bitmap.Save($pngStream, [System.Drawing.Imaging.ImageFormat]::Png)
+          $png = $pngStream.ToArray()
+          $icoStream = [System.IO.MemoryStream]::new()
+          $writer = [System.IO.BinaryWriter]::new($icoStream)
+          $writer.Write([UInt16]0)
+          $writer.Write([UInt16]1)
+          $writer.Write([UInt16]1)
+          $writer.Write([byte]0)
+          $writer.Write([byte]0)
+          $writer.Write([byte]0)
+          $writer.Write([byte]0)
+          $writer.Write([UInt16]1)
+          $writer.Write([UInt16]32)
+          $writer.Write([UInt32]$png.Length)
+          $writer.Write([UInt32]22)
+          $writer.Write($png)
+          [System.IO.File]::WriteAllBytes("icon.ico", $icoStream.ToArray())
+          $writer.Dispose()
+          $icoStream.Dispose()
+          $pngStream.Dispose()
+          $graphics.Dispose()
+          $bitmap.Dispose()
+          $source.Dispose()
+          $icon.Dispose()
+          Write-Host "Prepared 256x256 icon.ico"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
