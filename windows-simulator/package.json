@@ -16,11 +16,26 @@
   "build": {
     "appId": "de.lumenos.windows.simulator",
     "productName": "Lumen-OS Windows Simulator",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "offline.html", "package.json"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "offline.html",
+      "package.json",
+      "icon.ico"
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "artifactName": "Lumen-OS-Windows-Simulator-Setup-${version}.${ext}"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Lumen-OS-Windows-Simulator-Setup-${version}.${ext}",
+      "icon": "icon.ico"
     },
     "nsis": {
       "oneClick": false,
