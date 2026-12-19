@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lumen-OS – Offline</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 10%,#243b70 0,#111a32 42%,#080d19 100%);font-family:Segoe UI,Arial,sans-serif;color:#f5f7ff}
+    main{width:min(680px,100%);padding:42px;border:1px solid #ffffff20;border-radius:28px;background:#ffffff0d;box-shadow:0 24px 80px #0008;backdrop-filter:blur(18px)}
+    .mark{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#83d5ff,#7c83ff);display:grid;place-items:center;color:#10182b;font-size:27px;font-weight:800}
+    h1{font-size:clamp(30px,5vw,46px);margin:26px 0 12px}p{color:#c6cfe3;line-height:1.65;font-size:16px}
+    .status{display:inline-flex;gap:9px;align-items:center;padding:8px 13px;border-radius:99px;background:#ffca6a1a;color:#ffd68b;font-size:13px}
+    button{margin:12px 10px 0 0;padding:13px 18px;border:0;border-radius:13px;background:#e8f2ff;color:#15213b;font-weight:700;font-size:14px;cursor:pointer}button.secondary{background:#ffffff18;color:#f5f7ff;border:1px solid #ffffff25}
+    small{display:block;color:#9eabc4;margin-top:24px;line-height:1.6}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">L</div>
+    <div style="margin-top:24px"><span class="status">● Offline-Modus</span></div>
+    <h1>Lumen-OS ist gerade nicht erreichbar.</h1>
+    <p>Der Simulator konnte die Online-Version unter <strong>lumen-os-pro.base44.app</strong> nicht laden. Prüfe deine Internetverbindung und versuche es erneut.</p>
+    <p>Hinweis: Diese erste EXE enthält den Windows-Desktop-Container und eine Offline-Statusseite. Die vollständige Lumen-OS-Oberfläche und deine Cloud-Daten werden derzeit online von Base44 geladen; sie sind noch nicht vollständig lokal eingebaut.</p>
+    <button onclick="window.lumenSimulator?.retryOnline()">Erneut verbinden</button>
+    <button class="secondary" onclick="window.lumenSimulator?.openWeb()">Im Browser öffnen</button>
+    <small>Version 1.0.0 · Lumen-OS Windows Simulator</small>
+  </main>
+</body>
+</html>
