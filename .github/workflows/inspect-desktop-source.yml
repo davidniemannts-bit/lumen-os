@@ -17,36 +17,38 @@ jobs:
       - name: Repository auschecken
         uses: actions/checkout@v4
 
-      - name: Exportstruktur prüfen
+      - name: Exportstruktur und Startdateien prüfen
         shell: bash
         run: |
           python - <<'PY'
-          import json
           import zipfile
           from pathlib import Path
 
           archive = Path("6ab661a3df53817268ed28ad.zip")
           with zipfile.ZipFile(archive) as z:
               names = z.namelist()
-              print("=== DATEISTRUKTUR (erste 100 Einträge) ===")
-              for name in names[:100]:
+              print("=== GESAMTÜBERSICHT ===")
+              print("Dateien:", len(names))
+              print("Top-Level:", sorted({n.split('/')[0] for n in names if n.strip('/')}))
+              print("\\n=== DATEISTRUKTUR (erste 220 Einträge) ===")
+              for name in names[:220]:
                   print(name)
-              print("\\n=== PROJEKT-METADATEN ===")
-              for name in names:
-                  if name.endswith(("package.json", "vite.config.js", "vite.config.ts", "vite.config.mjs")):
-                      print(f"\\n--- {name} ---")
+              print("\\n=== START- UND BUILD-DATEIEN ===")
+              candidates = [
+                  "package.json", "index.html", "vite.config.js", "vite.config.ts",
+                  "vite.config.mjs", "src/main.jsx", "src/main.tsx", "src/App.jsx",
+                  "src/App.tsx", "src/index.css", "src/api/base44Client.js",
+                  "src/components/os/OsLayout.jsx"
+              ]
+              for name in candidates:
+                  if name in names:
                       data = z.read(name)
-                      if name.endswith("package.json"):
-                          try:
-                              obj = json.loads(data)
-                              print(json.dumps({
-                                  "name": obj.get("name"),
-                                  "scripts": obj.get("scripts", {}),
-                                  "dependencies": obj.get("dependencies", {}),
-                                  "devDependencies": obj.get("devDependencies", {})
-                              }, indent=2))
-                          except Exception:
-                              print(data[:12000].decode("utf-8", "replace"))
-                      else:
-                          print(data[:8000].decode("utf-8", "replace"))
+                      print(f"\\n--- {name} ({len(data)} Bytes) ---")
+                      print(data[:7000].decode("utf-8", "replace"))
+              print("\\n=== PAKETDATEIEN ===")
+              for name in names:
+                  if name.endswith("package.json"):
+                      data = z.read(name)
+                      print(f"{name}: {len(data)} Bytes")
+                      print(data[:5000].decode("utf-8", "replace"))
           PY
