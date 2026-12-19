@@ -24,8 +24,9 @@ jobs:
               files = [n for n in z.namelist() if n.startswith("src/") and n.endswith((".js",".jsx",".ts",".tsx"))]
               deps = Counter()
               for name in files:
-                  text = z.read(name).decode("utf-8","replace")
-                  for spec in re.findall(r'(?:from\\s*|import\\s*\\()\\s*["\\']([^"\\']+)', text):
+                  source = z.read(name).decode("utf-8","replace")
+                  matches = re.findall(r"""(?:from\s+|import\s*\()\s*['"]([^'"]+)['"]""", source)
+                  for spec in matches:
                       if spec.startswith(".") or spec.startswith("/"): continue
                       root = spec.split("/")
                       pkg = "/".join(root[:2]) if spec.startswith("@") else root[0]
@@ -34,7 +35,7 @@ jobs:
               print("EXTERNAL IMPORTS:")
               for pkg,count in sorted(deps.items()):
                   print(f"{pkg}: {count}")
-              print("\\nROOT FILES:")
+              print("\nROOT FILES:")
               for name in z.namelist():
                   if "/" not in name.strip("/"):
                       print(name, len(z.read(name)) if not name.endswith("/") else 0)
