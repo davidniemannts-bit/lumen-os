@@ -1,0 +1,41 @@
+name: Inspect Lumen-OS frontend dependencies
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/inspect-frontend-deps.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies aus dem Base44-Export ermitteln
+        shell: bash
+        run: |
+          python - <<'PY'
+          import zipfile, re
+          from collections import Counter
+          with zipfile.ZipFile("6ab661a3df53817268ed28ad.zip") as z:
+              files = [n for n in z.namelist() if n.startswith("src/") and n.endswith((".js",".jsx",".ts",".tsx"))]
+              deps = Counter()
+              for name in files:
+                  text = z.read(name).decode("utf-8","replace")
+                  for spec in re.findall(r'(?:from\\s*|import\\s*\\()\\s*["\\']([^"\\']+)', text):
+                      if spec.startswith(".") or spec.startswith("/"): continue
+                      root = spec.split("/")
+                      pkg = "/".join(root[:2]) if spec.startswith("@") else root[0]
+                      deps[pkg] += 1
+              print("SOURCE FILES:", len(files))
+              print("EXTERNAL IMPORTS:")
+              for pkg,count in sorted(deps.items()):
+                  print(f"{pkg}: {count}")
+              print("\\nROOT FILES:")
+              for name in z.namelist():
+                  if "/" not in name.strip("/"):
+                      print(name, len(z.read(name)) if not name.endswith("/") else 0)
+          PY
